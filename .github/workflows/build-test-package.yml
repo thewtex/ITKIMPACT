@@ -22,8 +22,7 @@ jobs:
       os-list: '["ubuntu-22.04", "windows-2022", "macos-26"]'
 
   # Builds wheels against the ITK v6.0rc01 ITKPythonBuilds caches (Linux x86_64 and aarch64,
-  # macOS arm64, Windows) to test them. The reusable workflow cannot exclude LibTorch, so these
-  # wheels bundle it and are for testing only: build-wheels.yml builds the wheels to publish.
+  # macOS arm64, Windows) to test them; build-wheels.yml builds the wheels to publish.
   # No PyPI secret is passed, so nothing is uploaded.
   python-build-workflow:
     uses: thewtex/ITKRemoteModuleBuildTestPackageAction/.github/workflows/build-test-package-python.yml@v6.0rc01
@@ -31,3 +30,7 @@ jobs:
       # ITKPythonPackage has not tagged v6.0rc01 yet; its release branch has the build scripts.
       itk-python-package-org: thewtex
       itk-python-package-tag: itk-6.0rc01
+      # LibTorch is not bundled: it is loaded from the user's torch package, as in build-wheels.yml.
+      linux-exclude-libs: "libtorch.so;libtorch_cpu.so;libtorch_cuda.so;libtorch_global_deps.so;libtorch_python.so;libc10.so;libc10_cuda.so;libgomp.so.1"
+      macos-exclude-libs: "libtorch.dylib;libtorch_cpu.dylib;libtorch_global_deps.dylib;libtorch_python.dylib;libc10.dylib;libomp.dylib"
+      windows-exclude-libs: "torch.dll;torch_cpu.dll;torch_cuda.dll;torch_python.dll;c10.dll;c10_cuda.dll"
